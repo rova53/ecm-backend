@@ -1,0 +1,102 @@
+@model dynamic
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commande expédiée</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 40px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 28px; }
+        .content { padding: 30px 20px; }
+        .tracking-box { background: #fff8e1; border-left: 4px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .tracking-number { font-size: 24px; font-weight: bold; color: #f57c00; text-align: center; letter-spacing: 2px; margin: 10px 0; }
+        .button { display: inline-block; padding: 12px 30px; background: #fa709a; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+        .timeline { margin: 30px 0; }
+        .timeline-item { display: flex; margin-bottom: 20px; }
+        .timeline-dot { width: 30px; height: 30px; background: #4caf50; border-radius: 50%; margin-right: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; }
+        .timeline-content { flex: 1; }
+        .footer { background: #f8f8f8; padding: 20px; text-align: center; color: #999; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Commande expédiée !</h1>
+        </div>
+        <div class="content">
+            <h2>Bonne nouvelle !</h2>
+            <p>Bonjour <strong>@Model.FirstName @Model.LastName</strong>,</p>
+            <p>Votre commande <strong>@Model.OrderNumber</strong> a été expédiée et est en route vers vous !</p>
+            
+            <div class="tracking-box">
+                <p style="margin: 0 0 10px 0; text-align: center;">🚚 <strong>Numéro de suivi</strong></p>
+                <div class="tracking-number">@Model.TrackingNumber</div>
+                <p style="text-align: center; margin: 15px 0 0 0;">
+                    <a href="@Model.TrackingUrl" class="button">Suivre mon colis</a>
+                </p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                <h3>📦 Récapitulatif de la commande</h3>
+                <p><strong>Numéro de commande :</strong> @Model.OrderNumber</p>
+                <p><strong>Date d'expédition :</strong> @Model.ShippedDate</p>
+                <p><strong>Nombre d'articles :</strong> @Model.ItemCount</p>
+                <p><strong>Transporteur :</strong> @Model.Carrier</p>
+                
+                <h4 style="margin-top: 20px;">🚚 Adresse de livraison</h4>
+                <p style="margin: 5px 0;">
+                    @Model.ShippingAddress.FirstName @Model.ShippingAddress.LastName<br>
+                    @Model.ShippingAddress.Street<br>
+                    @Model.ShippingAddress.ZipCode @Model.ShippingAddress.City<br>
+                    @Model.ShippingAddress.Country
+                </p>
+            </div>
+            
+            <h3>📅 Estimation de livraison</h3>
+            <p>Votre colis devrait arriver entre le <strong>@Model.EstimatedDeliveryStart</strong> et le <strong>@Model.EstimatedDeliveryEnd</strong>.</p>
+            
+            <div class="timeline">
+                <h4>📍 Suivi de votre colis</h4>
+                <div class="timeline-item">
+                    <div class="timeline-dot">✓</div>
+                    <div class="timeline-content">
+                        <strong>Commande confirmée</strong><br>
+                        <span style="color: #999; font-size: 14px;">@Model.OrderDate</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">✓</div>
+                    <div class="timeline-content">
+                        <strong>Colis préparé</strong><br>
+                        <span style="color: #999; font-size: 14px;">@Model.PreparedDate</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: #ffc107;">🚚</div>
+                    <div class="timeline-content">
+                        <strong>En cours de livraison</strong><br>
+                        <span style="color: #999; font-size: 14px;">@Model.ShippedDate</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: #e0e0e0;">⏱</div>
+                    <div class="timeline-content">
+                        <strong>Livraison prévue</strong><br>
+                        <span style="color: #999; font-size: 14px;">@Model.EstimatedDeliveryEnd</span>
+                    </div>
+                </div>
+            </div>
+            
+            <p>Nous vous enverrons un email dès que votre colis sera livré.</p>
+        </div>
+        <div class="footer">
+            <p>&copy; @DateTime.Now.Year Ecom2Micro. Tous droits réservés.</p>
+            <p>Questions ? Contactez-nous à <a href="mailto:support@ecom2micro.com">support@ecom2micro.com</a></p>
+        </div>
+    </div>
+</body>
+</html>

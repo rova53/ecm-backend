@@ -1,0 +1,329 @@
+version: '3.8'
+
+services:
+  # ==================== DATABASES ====================
+  postgres-identity:
+    image: postgres:16-alpine
+    container_name: postgres-identity
+    environment:
+      POSTGRES_DB: identitydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-identity-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  postgres-catalog:
+    image: postgres:16-alpine
+    container_name: postgres-catalog
+    environment:
+      POSTGRES_DB: catalogdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-catalog-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  postgres-cart:
+    image: postgres:16-alpine
+    container_name: postgres-cart
+    environment:
+      POSTGRES_DB: cartdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-cart-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  postgres-order:
+    image: postgres:16-alpine
+    container_name: postgres-order
+    environment:
+      POSTGRES_DB: orderdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres-order-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  postgres-payment:
+    image: postgres:16-alpine
+    container_name: postgres-payment
+    environment:
+      POSTGRES_DB: paymentdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5437:5432"
+    volumes:
+      - postgres-payment-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  postgres-config:
+    image: postgres:16-alpine
+    container_name: postgres-config
+    environment:
+      POSTGRES_DB: configdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5438:5432"
+    volumes:
+      - postgres-config-data:/var/lib/postgresql/data
+    networks:
+      - ecom2micro-network
+
+  # ==================== REDIS ====================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ecom2micro-network
+
+  # ==================== KAFKA ====================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - ecom2micro-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - ecom2micro-network
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: ecom2micro-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - ecom2micro-network
+
+  # ==================== LOGGING ====================
+  seq:
+    image: datalust/seq:latest
+    container_name: seq
+    ports:
+      - "5341:80"
+      - "5342:5341"
+    environment:
+      ACCEPT_EULA: Y
+    volumes:
+      - seq-data:/data
+    networks:
+      - ecom2micro-network
+
+  # ==================== ADMIN TOOLS ====================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ecom2micro.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - ecom2micro-network
+
+  # ==================== MICROSERVICES ====================
+  identity-service:
+    build:
+      context: ./src
+      dockerfile: Services/Identity.Service/Dockerfile
+    container_name: identity-service
+    depends_on:
+      - postgres-identity
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5001:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  catalog-service:
+    build:
+      context: ./src
+      dockerfile: Services/Catalog.Service/Dockerfile
+    container_name: catalog-service
+    depends_on:
+      - postgres-catalog
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5002:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  cart-service:
+    build:
+      context: ./src
+      dockerfile: Services/Cart.Service/Dockerfile
+    container_name: cart-service
+    depends_on:
+      - postgres-cart
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5003:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  order-service:
+    build:
+      context: ./src
+      dockerfile: Services/Order.Service/Dockerfile
+    container_name: order-service
+    depends_on:
+      - postgres-order
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5004:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  payment-service:
+    build:
+      context: ./src
+      dockerfile: Services/Payment.Service/Dockerfile
+    container_name: payment-service
+    depends_on:
+      - postgres-payment
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5005:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  notification-service:
+    build:
+      context: ./src
+      dockerfile: Services/Notification.Service/Dockerfile
+    container_name: notification-service
+    depends_on:
+      - kafka
+      - seq
+    ports:
+      - "5006:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  config-service:
+    build:
+      context: ./src
+      dockerfile: Services/Config.Service/Dockerfile
+    container_name: config-service
+    depends_on:
+      - postgres-config
+      - redis
+      - kafka
+      - seq
+    ports:
+      - "5007:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+  # ==================== API GATEWAY ====================
+  api-gateway:
+    build:
+      context: ./src
+      dockerfile: Gateway/API.Gateway/Dockerfile
+    container_name: api-gateway
+    depends_on:
+      - identity-service
+      - catalog-service
+      - cart-service
+      - order-service
+      - payment-service
+      - notification-service
+      - config-service
+    ports:
+      - "5000:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - ecom2micro-network
+
+volumes:
+  postgres-identity-data:
+  postgres-catalog-data:
+  postgres-cart-data:
+  postgres-order-data:
+  postgres-payment-data:
+  postgres-config-data:
+  redis-data:
+  kafka-data:
+  seq-data:
+  pgadmin-data:
+
+networks:
+  ecom2micro-network:
+    driver: bridge

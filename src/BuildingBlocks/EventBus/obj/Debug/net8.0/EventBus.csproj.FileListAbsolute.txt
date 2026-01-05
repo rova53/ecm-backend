@@ -1,0 +1,15 @@
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.csproj.AssemblyReference.cache
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.GeneratedMSBuildEditorConfig.editorconfig
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.AssemblyInfoInputs.cache
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.AssemblyInfo.cs
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.csproj.CoreCompileInputs.cache
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\bin\Debug\net8.0\EventBus.deps.json
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\bin\Debug\net8.0\EventBus.dll
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\bin\Debug\net8.0\EventBus.pdb
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\bin\Debug\net8.0\Common.dll
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\bin\Debug\net8.0\Common.pdb
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.csproj.Up2Date
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.dll
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\refint\EventBus.dll
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\EventBus.pdb
+D:\workspace\shops\ecom2micro\backend\src\BuildingBlocks\EventBus\obj\Debug\net8.0\ref\EventBus.dll
